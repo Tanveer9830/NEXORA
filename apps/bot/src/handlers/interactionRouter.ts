@@ -7,6 +7,7 @@ import {buildOwnerPanel} from "./ownerPanel.js";
 import {buildAdminPanel} from "./adminPanel.js";
 import {handleTicketButton} from "./ticketInteractions.js";
 import {handleCommunityButton} from "./communityInteractions.js";
+import {handleGameButton} from "./gameInteractions.js";
 export async function routeInteraction(interaction:Interaction,context:BotContext):Promise<void>{
  if(interaction.isChatInputCommand()){
   const command=context.commands.get(interaction.commandName);
@@ -35,6 +36,7 @@ export async function routeInteraction(interaction:Interaction,context:BotContex
  if(interaction.isButton()){
   if(await handleTicketButton(interaction,context))return;
   if(await handleCommunityButton(interaction,context))return;
+  if(await handleGameButton(interaction,context))return;
   const parts=interaction.customId.split(":");
   if(parts[0]==="nexora"&&parts[1]==="owner"){
    const sessionOwnerId=parts[2],page=parts[3];
