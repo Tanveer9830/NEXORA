@@ -10,7 +10,11 @@ import {loadEvents} from "./loaders/eventLoader.js";
 import type {BotContext} from "./types/context.js";
 
 const root=dirname(fileURLToPath(import.meta.url));
-const client=new Client({intents:[GatewayIntentBits.Guilds]});
+const client=new Client({intents:[
+  GatewayIntentBits.Guilds,
+  GatewayIntentBits.GuildModeration,
+  GatewayIntentBits.GuildWebhooks
+]});
 const redis=new Redis(config.REDIS_URL,{lazyConnect:true,maxRetriesPerRequest:2,enableReadyCheck:true});
 let shuttingDown=false;
 
@@ -28,7 +32,10 @@ async function bootstrap():Promise<void> {
   const commands=await loadCommands(join(root,"commands"));
   const context:BotContext={client,commands,db:prisma,redis,logger};
   await loadEvents(client,context,join(root,"events"));
-  logger.info({commandCount:commands.size,ownerCount:config.ownerIds.size,intents:["Guilds"]},"Starting NEXORA");
+  logger.info({
+    commandCount:commands.size,ownerCount:config.ownerIds.size,
+    intents:["Guilds","GuildModeration","GuildWebhooks"]
+  },"Starting NEXORA");
   await client.login(config.DISCORD_TOKEN);
 }
 process.once("SIGINT",()=>{void shutdown("SIGINT").finally(()=>process.exit(0));});

@@ -20,6 +20,10 @@ model Guild {
   adminRoles GuildAdminRole[]
   permissions GuildAdminPermission[]
   auditLogs OwnerAuditLog[]
+  securitySettings SecuritySettings?
+  trustedUsers TrustedUser[]
+  securityIncidents SecurityIncident[]
+  securityEvents SecurityEvent[]
 }
 model GuildSettings {
   id String @id @default(cuid())
@@ -70,4 +74,63 @@ model OwnerAuditLog {
   guild Guild? @relation(fields: [guildId], references: [id], onDelete: SetNull)
   @@index([actorId, createdAt])
   @@index([guildId, createdAt])
+}
+model SecuritySettings {
+  id String @id @default(cuid())
+  guildId String @unique
+  enabled Boolean @default(false)
+  responseMode String @default("ALERT")
+  alertChannelId String?
+  windowSeconds Int @default(10)
+  thresholds Json @default("{\"channelDelete\":3,\"roleDelete\":2,\"memberBan\":5,\"dangerousRoleUpdate\":2}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+}
+model TrustedUser {
+  id String @id @default(cuid())
+  guildId String
+  userId String
+  addedBy String
+  reason String?
+  createdAt DateTime @default(now())
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@unique([guildId, userId])
+  @@index([userId])
+}
+model SecurityIncident {
+  id String @id @default(cuid())
+  guildId String
+  incidentKey String
+  eventType String
+  actorId String?
+  riskScore Int
+  eventCount Int @default(1)
+  summary String
+  status String @default("OPEN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  events SecurityEvent[]
+  @@unique([guildId, incidentKey])
+  @@index([guildId, status, createdAt])
+  @@index([actorId, createdAt])
+}
+model SecurityEvent {
+  id String @id @default(cuid())
+  guildId String
+  incidentId String?
+  eventType String
+  actorId String?
+  targetId String?
+  trusted Boolean @default(false)
+  riskScore Int @default(0)
+  auditEntryId String?
+  details Json?
+  createdAt DateTime @default(now())
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  incident SecurityIncident? @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+  @@index([guildId, createdAt])
+  @@index([guildId, eventType, createdAt])
+  @@index([actorId, createdAt])
 }

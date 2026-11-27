@@ -44,7 +44,6 @@ export async function canManageGuildAdmins(
   const guild=await db.guild.upsert({where:{discordId:input.guildId},create:{discordId:input.guildId},update:{}});
   if(input.userId===input.guildOwnerId)return {allowed:true,authority:"guildOwner",guildDbId:guild.id};
   if(input.member.permissions.has(PermissionFlagsBits.ManageGuild))return {allowed:true,authority:"discordManageGuild",guildDbId:guild.id};
-
   const roleIds=input.member.roles.cache.map(role=>role.id);
   const [adminUser,adminRoles,grants]=await Promise.all([
     db.guildAdminUser.findUnique({where:{guildId_userId:{guildId:guild.id,userId:input.userId}}}),
@@ -57,4 +56,30 @@ export async function canManageGuildAdmins(
   const admin=Boolean(adminUser)||adminRoles.length>0;
   const canDelegate=grants.some(grant=>grant.permission==="admin.manage");
   return admin&&canDelegate?{allowed:true,authority:"delegated",guildDbId:guild.id}:{allowed:false,authority:"denied",guildDbId:guild.id};
+}
+
+export async function canManageGuildPermission(
+  db:PrismaClient,input:{userId:string;guildId:string|null;guildOwnerId:string|null;member:GuildMember|null;permission:string}
+):Promise<{allowed:boolean;guildDbId?:string}> {
+  if(!input.guildId)return {allowed:false};
+  if(config.ownerIds.has(input.userId)) {
+    const guild=await db.guild.upsert({where:{discordId:input.guildId},create:{discordId:input.guildId},update:{}});
+    return {allowed:true,guildDbId:guild.id};
+  }
+  if(!input.member)return {allowed:false};
+  const guild=await db.guild.upsert({where:{discordId:input.guildId},create:{discordId:input.guildId},update:{}});
+  if(input.userId===input.guildOwnerId||input.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+    return {allowed:true,guildDbId:guild.id};
+  }
+  const roleIds=input.member.roles.cache.map(role=>role.id);
+  const [adminUser,adminRoles,grants]=await Promise.all([
+    db.guildAdminUser.findUnique({where:{guildId_userId:{guildId:guild.id,userId:input.userId}}}),
+    roleIds.length?db.guildAdminRole.findMany({where:{guildId:guild.id,roleId:{in:roleIds}}}):Promise.resolve([]),
+    db.guildAdminPermission.findMany({where:{guildId:guild.id,OR:[
+      {subjectType:PermissionSubjectType.USER,subjectId:input.userId},
+      ...(roleIds.length?[{subjectType:PermissionSubjectType.ROLE,subjectId:{in:roleIds}}]:[])
+    ]}})
+  ]);
+  const isAdmin=Boolean(adminUser)||adminRoles.length>0;
+  return {allowed:isAdmin&&grants.some(grant=>grant.permission===input.permission),guildDbId:guild.id};
 }
