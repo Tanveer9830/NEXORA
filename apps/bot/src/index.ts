@@ -1,5 +1,5 @@
 import {Client,GatewayIntentBits} from "discord.js";
-import Redis from "ioredis";
+import {Redis} from "ioredis";
 import {fileURLToPath} from "node:url";
 import {dirname,join} from "node:path";
 import {config} from "@nexora/config";

@@ -15,7 +15,6 @@ export async function routeInteraction(interaction:Interaction,context:BotContex
       });
       if(!auth.allowed) {await interaction.reply({content:"You do not have permission to use this command.",flags:MessageFlags.Ephemeral});return;}
       if(config.ownerIds.has(interaction.user.id)) {
-        // Audit persistence must never turn into an application-level owner denial.
         try {
           await recordOwnerAction(context.db,context.logger,{actorId:interaction.user.id,action:"COMMAND_EXECUTED",guildId:interaction.guildId,metadata:{command:interaction.commandName}});
         } catch(auditError) {
@@ -25,7 +24,7 @@ export async function routeInteraction(interaction:Interaction,context:BotContex
       await command.execute(interaction,context);
     } catch(error) {
       context.logger.error({err:error,command:interaction.commandName,userId:interaction.user.id,guildId:interaction.guildId},"Slash command execution failed");
-      const response={content:"The command could not be completed. Please try again later.",flags:MessageFlags.Ephemeral};
+      const response={content:"The command could not be completed. Please try again later.",ephemeral:true};
       if(interaction.replied||interaction.deferred) await interaction.followUp(response);
       else await interaction.reply(response);
     }
