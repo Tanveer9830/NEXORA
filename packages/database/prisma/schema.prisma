@@ -29,6 +29,8 @@ model Guild {
   suggestions CommunitySuggestion[]
   polls CommunityPoll[]
   xpProfiles XpProfile[]
+  aiConversations AiConversation[]
+  aiUsage AiUsage[]
   economyAccounts EconomyAccount[]
 }
 model GuildSettings {
@@ -286,4 +288,28 @@ model InventoryItem {
   acquiredAt DateTime @default(now())
   account EconomyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
   @@unique([accountId, itemKey])
+}
+
+model AiConversation {
+  id String @id @default(cuid())
+  guildId String
+  userId String
+  messages Json @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@unique([guildId, userId])
+  @@index([guildId, updatedAt])
+}
+model AiUsage {
+  id String @id @default(cuid())
+  guildId String
+  userId String
+  dayKey String
+  requests Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@unique([guildId, userId, dayKey])
+  @@index([guildId, dayKey])
 }

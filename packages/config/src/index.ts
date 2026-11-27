@@ -9,6 +9,10 @@ const schema=z.object({
  OWNER_IDS:z.string().default("1131248987173814336"),
  DATABASE_URL:z.string().min(1),REDIS_URL:z.string().min(1),
  ENABLE_MESSAGE_CONTENT:booleanString,ENABLE_GUILD_MEMBERS:booleanString,ENABLE_MESSAGE_XP:booleanString,
+ AI_ENABLED:booleanString,
+ AI_BASE_URL:z.string().url().default("http://localhost:11434/v1"),
+ AI_MODEL:z.string().min(1).default("llama3.1"),
+ AI_API_KEY:z.string().optional().default(""),
  NODE_ENV:z.enum(["development","production","test"]).default("development"),
  LOG_LEVEL:z.enum(["fatal","error","warn","info","debug","trace","silent"]).default("info")
 });
