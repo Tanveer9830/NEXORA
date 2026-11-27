@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum PermissionSubjectType {
+  USER
+  ROLE
+}
+model Guild {
+  id String @id @default(cuid())
+  discordId String @unique
+  name String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  settings GuildSettings?
+  adminUsers GuildAdminUser[]
+  adminRoles GuildAdminRole[]
+  permissions GuildAdminPermission[]
+  auditLogs OwnerAuditLog[]
+}
+model GuildSettings {
+  id String @id @default(cuid())
+  guildId String @unique
+  logChannelId String?
+  modules Json @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+}
+model GuildAdminUser {
+  id String @id @default(cuid())
+  guildId String
+  userId String
+  createdAt DateTime @default(now())
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@unique([guildId, userId])
+  @@index([userId])
+}
+model GuildAdminRole {
+  id String @id @default(cuid())
+  guildId String
+  roleId String
+  createdAt DateTime @default(now())
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@unique([guildId, roleId])
+  @@index([roleId])
+}
+model GuildAdminPermission {
+  id String @id @default(cuid())
+  guildId String
+  subjectType PermissionSubjectType
+  subjectId String
+  permission String
+  createdAt DateTime @default(now())
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@unique([guildId, subjectType, subjectId, permission], map: "GuildAdminPermission_scope_key")
+  @@index([guildId, permission])
+}
+model OwnerAuditLog {
+  id String @id @default(cuid())
+  guildId String?
+  actorId String
+  action String
+  targetId String?
+  metadata Json?
+  createdAt DateTime @default(now())
+  guild Guild? @relation(fields: [guildId], references: [id], onDelete: SetNull)
+  @@index([actorId, createdAt])
+  @@index([guildId, createdAt])
+}
