@@ -13,6 +13,7 @@ const schema=z.object({
  AI_BASE_URL:z.string().url().default("http://localhost:11434/v1"),
  AI_MODEL:z.string().min(1).default("llama3.1"),
  AI_API_KEY:z.string().optional().default(""),
+ AI_TIMEOUT_MS:z.coerce.number().int().min(5000).max(60000).default(25000),
  NODE_ENV:z.enum(["development","production","test"]).default("development"),
  LOG_LEVEL:z.enum(["fatal","error","warn","info","debug","trace","silent"]).default("info")
 });

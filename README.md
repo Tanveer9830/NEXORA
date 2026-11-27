@@ -40,5 +40,13 @@ Grant View Audit Log for anti-nuke actor attribution; relevant moderation permis
 ## Safety boundary
 Global owner IDs bypass NEXORA application permission checks, not Discord permissions, role hierarchy or platform limits. Guild data is isolated. There are no paid features or commercial dashboard. Anti-nuke is off by default and alert-only; no bot can guarantee complete protection.
 
+## AI assistant (initial release)
+- `/ask` provides a one-off private AI answer without storing conversation history.
+- `/ai chat` keeps a short, private conversation per user and server.
+- `/ai summarize` summarizes supplied text without storing it as conversation history.
+- `/ai clear` deletes your saved history for the current server.
+- `/ai settings` lets a guild owner or authorized admin enable/disable AI and set a per-user daily request limit.
+- AI is disabled globally and per server by default. Configure `AI_ENABLED=true`, `AI_BASE_URL`, `AI_MODEL`, and `AI_API_KEY` (if required) for an OpenAI-compatible endpoint. The default URL points to a local Ollama-compatible API. NEXORA has no paid tier; external providers may charge separately.
+
 ## Still planned
-Automated containment and lockdown, configuration snapshots/recovery, reaction roles, giveaways, AI assistant, scheduled automations and worker queues remain unfinished.
+Automated containment and lockdown, configuration snapshots/recovery, reaction roles, giveaways, scheduled automations and worker queues remain unfinished.

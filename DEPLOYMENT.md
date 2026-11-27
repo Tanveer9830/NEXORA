@@ -10,6 +10,9 @@ Use a Node.js 22 egg with persistent storage. Put values from `.env.example` int
 Install: `corepack enable && pnpm install --no-frozen-lockfile`
 Startup: `pnpm prisma:generate && pnpm --recursive --if-present build && pnpm db:migrate && pnpm --filter @nexora/bot start`
 
+## Optional AI setup
+AI is disabled globally and per server by default. To use it, set `AI_ENABLED=true` and configure `AI_BASE_URL`, `AI_MODEL`, and `AI_API_KEY` (only if required) for an OpenAI-compatible `/chat/completions` endpoint. The default URL points to a local Ollama-compatible API. A guild owner or authorized NEXORA admin with `settings.manage` can enable it and set a per-user daily limit using `/ai settings`. `/ai clear` deletes the user's saved conversation for the current server. One-off `/ask` and `/ai summarize` prompts are not stored as history.
+
 ## Discord setup
 Create a bot application, configure `DISCORD_TOKEN`, `CLIENT_ID`, `OWNER_IDS`, and invite with `bot` + `applications.commands` scopes.
 - `ENABLE_GUILD_MEMBERS=true`: privileged Server Members Intent for join/leave messages and auto-role.
