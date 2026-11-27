@@ -89,14 +89,13 @@ export async function askAI(context: BotContext, input: {
   const answer = await complete([{ role: "system", content: system }, ...history, { role: "user", content: prompt }]);
 
   if (input.remember) {
-    const messages: ConversationMessage[] = [
-      ...history,
-      { role: "user", content: prompt },
-      { role: "assistant", content: answer }
-    ].slice(-10);
+    const messages: ConversationMessage[] = history.slice();
+    messages.push({ role: "user", content: prompt });
+    messages.push({ role: "assistant", content: answer });
+    const boundedMessages: ConversationMessage[] = messages.slice(-10);
     await context.db.aiConversation.upsert({
       where: { guildId_userId: { guildId: guild.id, userId: input.userId } },
-      create: { guildId: guild.id, userId: input.userId, messages: messages as Prisma.InputJsonValue },
+      create: { guildId: guild.id, userId: input.userId, messages: boundedMessages as Prisma.InputJsonValue },
       update: { messages: messages as Prisma.InputJsonValue }
     });
   }
