@@ -10,14 +10,15 @@ import {loadEvents} from "./loaders/eventLoader.js";
 import type {BotContext} from "./types/context.js";
 
 const root=dirname(fileURLToPath(import.meta.url));
-const client=new Client({intents:[
+const intents=[
   GatewayIntentBits.Guilds,
   GatewayIntentBits.GuildModeration,
-  GatewayIntentBits.GuildWebhooks
-]});
+  GatewayIntentBits.GuildWebhooks,
+  ...(config.ENABLE_MESSAGE_CONTENT?[GatewayIntentBits.GuildMessages,GatewayIntentBits.MessageContent]:[])
+];
+const client=new Client({intents});
 const redis=new Redis(config.REDIS_URL,{lazyConnect:true,maxRetriesPerRequest:2,enableReadyCheck:true});
 let shuttingDown=false;
-
 async function shutdown(signal:string):Promise<void> {
   if(shuttingDown)return;shuttingDown=true;
   logger.info({signal},"NEXORA shutting down");
@@ -26,15 +27,13 @@ async function shutdown(signal:string):Promise<void> {
   await prisma.$disconnect();
 }
 async function bootstrap():Promise<void> {
-  await prisma.$connect();
-  await redis.connect();
-  await redis.ping();
+  await prisma.$connect();await redis.connect();await redis.ping();
   const commands=await loadCommands(join(root,"commands"));
   const context:BotContext={client,commands,db:prisma,redis,logger};
   await loadEvents(client,context,join(root,"events"));
   logger.info({
     commandCount:commands.size,ownerCount:config.ownerIds.size,
-    intents:["Guilds","GuildModeration","GuildWebhooks"]
+    intents:["Guilds","GuildModeration","GuildWebhooks",...(config.ENABLE_MESSAGE_CONTENT?["GuildMessages","MessageContent"]:[])]
   },"Starting NEXORA");
   await client.login(config.DISCORD_TOKEN);
 }

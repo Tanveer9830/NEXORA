@@ -25,11 +25,15 @@ model Guild {
   securityIncidents SecurityIncident[]
   securityEvents SecurityEvent[]
   moderationCases ModerationCase[]
+  tickets Ticket[]
 }
 model GuildSettings {
   id String @id @default(cuid())
   guildId String @unique
   logChannelId String?
+  ticketCategoryId String?
+  ticketStaffRoleId String?
+  ticketLogChannelId String?
   modules Json @default("{}")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -151,4 +155,21 @@ model ModerationCase {
   @@unique([guildId, caseNumber])
   @@index([guildId, targetId, createdAt])
   @@index([guildId, action, createdAt])
+}
+model Ticket {
+  id String @id @default(cuid())
+  guildId String
+  channelId String @unique
+  ownerId String
+  category String @default("General")
+  status String @default("OPEN")
+  claimedBy String?
+  closedBy String?
+  closeReason String?
+  closedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@index([guildId, ownerId, status])
+  @@index([guildId, status, createdAt])
 }

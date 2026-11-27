@@ -28,15 +28,21 @@ NEXORA is a free, Discord-only modular bot. This repository is developed in veri
 - Discord bot-permission checks and bot role-hierarchy protections.
 - Moderation case records, reason, staff, target, duration and optional log-channel embeds.
 
+### Phase 5 — private tickets
+- `/ticket setup` configures ticket category, staff role and close log channel.
+- `/ticket panel` posts a public open-ticket button.
+- Private ticket channels, duplicate-open-ticket protection, user/staff overwrites, staff claim, owner/staff close, staff reopen, add/remove participants and close logs.
+- `/ticket transcript` exports the latest 100 messages as a text file when Message Content access is enabled.
+
 ## Not yet implemented
-Automatic anti-nuke containment/lockdown, configuration snapshots and restore workflows, welcome/community, reaction roles, suggestions, giveaways, tickets, economy, games, XP/leveling, AI, scheduled automation, background queues, and the full owner command catalog remain future phases.
+Automatic anti-nuke containment/lockdown, configuration snapshots and restore workflows, welcome/community, reaction roles, suggestions, giveaways, economy, games, XP/leveling, AI, scheduled automation, background queues, and the full owner command catalog remain future phases.
 
 ## Requirements and setup
-Node.js 20+, pnpm 9+, PostgreSQL 16+, Redis 7+ and a Discord application/bot.
+Node.js 20+, pnpm 9+, PostgreSQL 16+ and Redis 7+.
 
 ```bash
 cp .env.example .env
-# Fill DISCORD_TOKEN, CLIENT_ID and infrastructure URLs
+# Set DISCORD_TOKEN, CLIENT_ID, OWNER_IDS and infrastructure settings
 pnpm install
 docker compose up -d postgres redis
 pnpm prisma:generate
@@ -48,12 +54,12 @@ pnpm dev
 Set `DEV_GUILD_ID` for quick command iteration. Without it, global slash command propagation may take time.
 
 ## Discord setup and permissions
-Invite the bot with `bot` and `applications.commands` OAuth scopes. Gateway intents currently requested: `Guilds`, `GuildModeration`, and `GuildWebhooks`. These are not privileged intents.
+Invite the bot with `bot` and `applications.commands` OAuth scopes. Gateway intents normally requested: `Guilds`, `GuildModeration`, and `GuildWebhooks`. If you enable `ENABLE_MESSAGE_CONTENT=true`, you must also enable the privileged **Message Content Intent** in the Discord Developer Portal for ticket transcripts.
 
-For security actor attribution, grant **View Audit Log**. For security alerts, grant **View Channel**, **Send Messages** and **Embed Links** in the alert destination. Moderation actions require the relevant bot permissions (Ban Members, Kick Members, Moderate Members, Manage Messages or Manage Channels) and the bot's highest role must be above its target.
+For security actor attribution, grant **View Audit Log**. For security alerts, grant **View Channel**, **Send Messages** and **Embed Links** in the alert destination. Moderation actions require relevant bot permissions and the bot's highest role above its target. Ticket creation requires **Manage Channels**; ticket panels require send/embed permissions.
 
 ## Authorization boundary
-Global owner IDs bypass NEXORA's application-level permission checks, but do not bypass Discord API permissions, bot role hierarchy, guild ownership protections or Discord platform rules. Server admin and trusted-user data is isolated by guild. Trusted users receive no Discord permissions and no bot-owner authority.
+Global owner IDs bypass NEXORA's application-level permission checks, but do not bypass Discord API permissions, bot role hierarchy, guild ownership protections or platform rules. Server admin and trusted-user data is isolated by guild. Trusted users get no Discord permissions or bot-owner authority.
 
 ## Anti-nuke limitations
 No Discord bot can guarantee a server cannot be nuked. Audit logs may be delayed/unavailable, high-privilege accounts may act faster than the bot, and API/role hierarchy limits are real. Anti-nuke monitoring defaults to disabled and currently alerts only.

@@ -5,6 +5,7 @@ import {checkCommandPermission,canManageGuildAdmins} from "../services/permissio
 import {recordOwnerAction} from "../services/auditService.js";
 import {buildOwnerPanel} from "./ownerPanel.js";
 import {buildAdminPanel} from "./adminPanel.js";
+import {handleTicketButton} from "./ticketInteractions.js";
 
 export async function routeInteraction(interaction:Interaction,context:BotContext):Promise<void> {
   if(interaction.isChatInputCommand()) {
@@ -15,12 +16,10 @@ export async function routeInteraction(interaction:Interaction,context:BotContex
       if(!isOwner) {
         try {
           const maintenance=(await context.redis.get("nexora:maintenance"))==="true";
-          if(maintenance&&!["ping","help"].includes(interaction.commandName)) {
+          if(maintenance&&![ "ping","help" ].includes(interaction.commandName)) {
             await interaction.reply({content:"NEXORA is in maintenance mode. Please try again later.",ephemeral:true});return;
           }
-        } catch(error) {
-          context.logger.warn({err:error},"Could not read maintenance state; continuing normal command routing");
-        }
+        } catch(error) {context.logger.warn({err:error},"Could not read maintenance state; continuing normal command routing");}
       }
       const auth=await checkCommandPermission(context.db,{
         userId:interaction.user.id,guildId:interaction.guildId,guildOwnerId:interaction.guild?.ownerId??null,
@@ -29,11 +28,8 @@ export async function routeInteraction(interaction:Interaction,context:BotContex
       });
       if(!auth.allowed) {await interaction.reply({content:"You do not have permission to use this command.",flags:MessageFlags.Ephemeral});return;}
       if(isOwner) {
-        try {
-          await recordOwnerAction(context.db,context.logger,{actorId:interaction.user.id,action:"COMMAND_EXECUTED",guildId:interaction.guildId,metadata:{command:interaction.commandName}});
-        } catch(auditError) {
-          context.logger.error({err:auditError,command:interaction.commandName},"Owner audit write failed; continuing authorized command");
-        }
+        try {await recordOwnerAction(context.db,context.logger,{actorId:interaction.user.id,action:"COMMAND_EXECUTED",guildId:interaction.guildId,metadata:{command:interaction.commandName}});}
+        catch(auditError) {context.logger.error({err:auditError,command:interaction.commandName},"Owner audit write failed; continuing authorized command");}
       }
       await command.execute(interaction,context);
     } catch(error) {
@@ -46,6 +42,7 @@ export async function routeInteraction(interaction:Interaction,context:BotContex
   }
 
   if(interaction.isButton()) {
+    if(await handleTicketButton(interaction,context))return;
     const parts=interaction.customId.split(":");
     if(parts[0]==="nexora"&&parts[1]==="owner") {
       const sessionOwnerId=parts[2];
