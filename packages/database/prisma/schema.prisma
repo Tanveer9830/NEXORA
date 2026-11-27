@@ -29,6 +29,7 @@ model Guild {
   suggestions CommunitySuggestion[]
   polls CommunityPoll[]
   xpProfiles XpProfile[]
+  economyAccounts EconomyAccount[]
 }
 model GuildSettings {
   id String @id @default(cuid())
@@ -246,4 +247,43 @@ model XpProfile {
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
   @@unique([guildId, userId])
   @@index([guildId, xp])
+}
+
+model EconomyAccount {
+  id String @id @default(cuid())
+  guildId String
+  userId String
+  balance Int @default(0)
+  lastDaily DateTime?
+  lastWork DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  transactions EconomyTransaction[]
+  inventory InventoryItem[]
+  @@unique([guildId, userId])
+  @@index([guildId, balance])
+}
+model EconomyTransaction {
+  id String @id @default(cuid())
+  accountId String
+  guildId String
+  userId String
+  type String
+  amount Int
+  balanceAfter Int
+  counterpartyId String?
+  createdAt DateTime @default(now())
+  account EconomyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  @@index([guildId, createdAt])
+  @@index([accountId, createdAt])
+}
+model InventoryItem {
+  id String @id @default(cuid())
+  accountId String
+  itemKey String
+  quantity Int @default(1)
+  acquiredAt DateTime @default(now())
+  account EconomyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  @@unique([accountId, itemKey])
 }
