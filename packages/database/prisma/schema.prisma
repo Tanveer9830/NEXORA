@@ -24,6 +24,7 @@ model Guild {
   trustedUsers TrustedUser[]
   securityIncidents SecurityIncident[]
   securityEvents SecurityEvent[]
+  moderationCases ModerationCase[]
 }
 model GuildSettings {
   id String @id @default(cuid())
@@ -133,4 +134,21 @@ model SecurityEvent {
   @@index([guildId, createdAt])
   @@index([guildId, eventType, createdAt])
   @@index([actorId, createdAt])
+}
+model ModerationCase {
+  id String @id @default(cuid())
+  caseNumber Int @default(autoincrement())
+  guildId String
+  targetId String
+  moderatorId String
+  action String
+  reason String?
+  durationSeconds Int?
+  expiresAt DateTime?
+  metadata Json?
+  createdAt DateTime @default(now())
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@unique([guildId, caseNumber])
+  @@index([guildId, targetId, createdAt])
+  @@index([guildId, action, createdAt])
 }
