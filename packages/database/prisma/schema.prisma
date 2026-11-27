@@ -26,6 +26,9 @@ model Guild {
   securityEvents SecurityEvent[]
   moderationCases ModerationCase[]
   tickets Ticket[]
+  suggestions CommunitySuggestion[]
+  polls CommunityPoll[]
+  xpProfiles XpProfile[]
 }
 model GuildSettings {
   id String @id @default(cuid())
@@ -34,6 +37,12 @@ model GuildSettings {
   ticketCategoryId String?
   ticketStaffRoleId String?
   ticketLogChannelId String?
+  welcomeChannelId String?
+  welcomeMessage String?
+  goodbyeChannelId String?
+  goodbyeMessage String?
+  autoRoleId String?
+  suggestionChannelId String?
   modules Json @default("{}")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -172,4 +181,69 @@ model Ticket {
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
   @@index([guildId, ownerId, status])
   @@index([guildId, status, createdAt])
+}
+model CommunitySuggestion {
+  id String @id @default(cuid())
+  guildId String
+  authorId String
+  channelId String
+  messageId String?
+  content String
+  status String @default("PENDING")
+  upvotes Int @default(0)
+  downvotes Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  votes SuggestionVote[]
+  @@index([guildId, status, createdAt])
+  @@index([guildId, authorId, createdAt])
+}
+model SuggestionVote {
+  id String @id @default(cuid())
+  suggestionId String
+  userId String
+  value Int
+  createdAt DateTime @default(now())
+  suggestion CommunitySuggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  @@unique([suggestionId, userId])
+  @@index([userId])
+}
+model CommunityPoll {
+  id String @id @default(cuid())
+  guildId String
+  creatorId String
+  channelId String
+  messageId String?
+  question String
+  options Json
+  status String @default("OPEN")
+  endsAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+  @@index([guildId, status, createdAt])
+}
+model PollVote {
+  id String @id @default(cuid())
+  pollId String
+  userId String
+  optionIndex Int
+  createdAt DateTime @default(now())
+  poll CommunityPoll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  @@unique([pollId, userId])
+  @@index([userId])
+}
+model XpProfile {
+  id String @id @default(cuid())
+  guildId String
+  userId String
+  xp Int @default(0)
+  level Int @default(0)
+  messages Int @default(0)
+  updatedAt DateTime @updatedAt
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  @@unique([guildId, userId])
+  @@index([guildId, xp])
 }
