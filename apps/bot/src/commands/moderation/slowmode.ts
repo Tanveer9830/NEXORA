@@ -1,4 +1,4 @@
-import {ChannelType,PermissionFlagsBits,SlashCommandBuilder,TextChannel} from "discord.js";
+import {ChannelType,PermissionFlagsBits,SlashCommandBuilder,type TextChannel} from "discord.js";
 import {createModerationCommand} from "../../services/moderationCommand.js";
 import {recordModerationAction} from "../../services/moderationService.js";
 const data=new SlashCommandBuilder().setName("slowmode").setDescription("Set a text channel's slowmode.")
@@ -6,8 +6,8 @@ const data=new SlashCommandBuilder().setName("slowmode").setDescription("Set a t
   .addChannelOption(o=>o.setName("channel").setDescription("Channel to change; defaults to the current channel.").addChannelTypes(ChannelType.GuildText,ChannelType.GuildAnnouncement).setRequired(false))
   .addStringOption(o=>o.setName("reason").setDescription("Configuration reason.").setMaxLength(500).setRequired(false));
 export default createModerationCommand(data,"Configure channel slowmode.",PermissionFlagsBits.ManageChannels,async(interaction,runtime,context)=>{
-  const selected=interaction.options.getChannel("channel")??interaction.channel;
-  if(!selected||!selected.isTextBased()||!("setRateLimitPerUser" in selected)) {
+  const selected=(interaction.options.getChannel("channel")??interaction.channel) as TextChannel|null;
+  if(!selected||typeof selected.setRateLimitPerUser!=="function") {
     await interaction.reply({content:"Choose a supported text or announcement channel.",ephemeral:true});return;
   }
   if(!runtime.botMember.permissionsIn(selected).has(PermissionFlagsBits.ManageChannels)) {
@@ -15,7 +15,7 @@ export default createModerationCommand(data,"Configure channel slowmode.",Permis
   }
   const seconds=interaction.options.getInteger("seconds",true);
   const reason=interaction.options.getString("reason")??undefined;
-  await (selected as TextChannel).setRateLimitPerUser(seconds,reason);
+  await selected.setRateLimitPerUser(seconds,reason);
   const caseNumber=await recordModerationAction(context,runtime,{targetId:selected.id,action:"SLOWMODE",reason,metadata:{seconds}});
   await interaction.reply({content:"Slowmode for <#"+selected.id+"> set to "+seconds+" seconds."+(caseNumber===null?" Case logging failed.":" Case #"+caseNumber+"."),ephemeral:true});
 });
