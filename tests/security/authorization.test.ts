@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {authorizeCommand,canUsePrivateComponent,isBotOwner,isGuildAdmin} from "../../apps/bot/src/services/authorization.js";
+import {authorizeCommand,canUsePrivateComponent,isBotOwner,isGuildAdmin} from "../../apps/bot/src/services/authorization.ts";
 const ownerIds=new Set(["1131248987173814336"]);
 describe("NEXORA authorization",()=>{
   it("recognizes the global owner by immutable Discord ID",()=>{
@@ -22,7 +22,7 @@ describe("NEXORA authorization",()=>{
     });
     expect(result.allowed).toBe(false);
   });
-  it("allows the Discord guild owner access to their guild's application controls",()=>{
+  it("allows the Discord guild owner access to their own guild controls",()=>{
     const result=authorizeCommand({userId:"owner-a",guildId:"guild-a",guildOwnerId:"owner-a",ownerIds,access:"guildAdmin",permission:"security.configure"});
     expect(result).toEqual({allowed:true,reason:"guild_owner"});
   });

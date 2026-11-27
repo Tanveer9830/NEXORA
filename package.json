@@ -1,5 +1,5 @@
 {
-  "name":"nexora","version":"0.1.0","private":true,"packageManager":"pnpm@9.15.4",
+  "name":"nexora","version":"0.1.0","private":true,"type":"module","packageManager":"pnpm@9.15.4","engines":{"node":">=20"},
   "scripts":{
     "dev":"pnpm prisma:generate && pnpm --filter @nexora/config build && pnpm --filter @nexora/database build && pnpm --filter @nexora/bot dev",
     "build":"pnpm prisma:generate && pnpm --recursive --if-present build",
