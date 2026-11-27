@@ -1,26 +1,21 @@
 # NEXORA deployment
 
-## Docker Compose on Ubuntu
-Install Docker Engine and Compose, clone the repository, copy `.env.example` to `.env`, configure credentials and a strong database password, then run `docker compose up -d --build`. Inspect with `docker compose logs -f bot`.
+## Ubuntu and Docker Compose
+Install Docker Engine and Compose, clone the repository, copy `.env.example` to `.env`, configure credentials and a strong database password, then run `docker compose up -d --build`. Inspect logs with `docker compose logs -f bot`.
 
-PostgreSQL and Redis stay on the private Compose network. Back up PostgreSQL off-host and test restore.
+PostgreSQL and Redis stay on a private Compose network. Back up PostgreSQL off-host and test restores.
 
 ## Pterodactyl
-Use a Node.js 22 egg and persistent server directory. Configure `.env.example` values in the panel. PostgreSQL and Redis must be reachable privately.
-
+Use a Node.js 22 egg with persistent storage. Put values from `.env.example` into panel environment settings. PostgreSQL/Redis must be privately reachable.
 Install: `corepack enable && pnpm install --no-frozen-lockfile`
-
 Startup: `pnpm prisma:generate && pnpm --recursive --if-present build && pnpm db:migrate && pnpm --filter @nexora/bot start`
 
 ## Discord setup
-Create the bot application and set `DISCORD_TOKEN`, `CLIENT_ID`, and `OWNER_IDS`. Invite with `bot` and `applications.commands` scopes.
-- `ENABLE_GUILD_MEMBERS=true`: enable privileged Server Members Intent for welcome/goodbye/auto-role.
-- `ENABLE_MESSAGE_XP=true`: non-privileged Guild Messages intent for XP.
-- `ENABLE_MESSAGE_CONTENT=true`: enable privileged Message Content Intent for ticket transcripts.
-- View Audit Log is needed for security actor attribution.
-- Moderation requires corresponding bot permissions; ticket creation requires Manage Channels and permission overwrite access.
+Create a bot application, configure `DISCORD_TOKEN`, `CLIENT_ID`, `OWNER_IDS`, and invite with `bot` + `applications.commands` scopes.
+- `ENABLE_GUILD_MEMBERS=true`: privileged Server Members Intent for join/leave messages and auto-role.
+- `ENABLE_MESSAGE_XP=true`: Guild Messages intent for XP.
+- `ENABLE_MESSAGE_CONTENT=true`: privileged Message Content Intent for transcripts.
+- View Audit Log is needed for actor attribution.
+- Moderation needs corresponding bot permissions; ticket creation needs Manage Channels and channel overwrite rights.
 
-## Economy and games
-NEX Coins are server-specific virtual currency without cash value, purchases or withdrawals. RPS and trivia are no-stakes casual games with no wagers or real rewards.
-
-Never commit `.env` or disclose bot tokens. Use strong database credentials, private networking, encrypted backups and least-privilege bot permissions.
+Never commit `.env` or share bot tokens. Use strong DB credentials, private networking, encrypted backups, and least-privilege bot permissions.
